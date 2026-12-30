@@ -6,26 +6,9 @@ These rules apply to all AI-assisted changes in this repository.
 
 A fully native, fully offline SwiftUI iOS app — an EMOM (Every Minute on the Minute) workout timer ported from the Rust/WASM web app in the sister repo. No network dependency at runtime. iOS 17+, bundle ID `com.emomtimer.app`.
 
-Key source layout:
-```
-EMOMTimer/
-├── EMOMApp.swift          — @main; injects TimerEngine; wires scenePhase
-├── Engine/
-│   ├── TimerPhase.swift   — enum: idle, running, paused
-│   ├── ColorCue.swift     — enum: none, green, red (Equatable)
-│   ├── CueLogic.swift     — pure functions: colorCue(R:r:t:round:), decompose(remaining:)
-│   └── TimerEngine.swift  — @Observable; wall-clock timing, all intents, effect-firing
-├── Services/
-│   ├── AudioCuePlayer.swift — AVAudioEngine + synthesized beeps (no bundled assets)
-│   ├── Haptics.swift        — UIImpactFeedbackGenerator wrapper
-│   └── ScreenWake.swift     — isIdleTimerDisabled toggling
-└── Views/
-    ├── ContentView.swift          — full-screen layout; scenePhase → handleForeground()
-    ├── LiquidGlassBackground.swift — TimelineView + sin/cos animations; GlassCard struct
-    ├── TimerDisplayView.swift     — large M:SS.t, colour cues, tenths pulse, idle breathe
-    ├── RoundsView.swift           — current/total + interval + hairline divider
-    └── ControlsView.swift         — 9 glass buttons; GlassButtonStyle; portrait/landscape
-```
+## Layout
+- `Engine/` owns all state and timing, `Services/` wraps hardware, `Views/` only render.
+- `EMOMTimerTests` has no host app. It compiles the `Engine/` files directly and replaces `Services/` with same-named types in `ServiceDoubles.swift`. Add any new engine file to both targets, and mirror any service API change in the doubles.
 
 **Timing model:** wall-clock only — `remaining = intervalDuration - Date().timeIntervalSince(roundStartDate)`. Phase-locked round advance (`roundStartDate += intervalDuration`). No tick accumulation.
 
@@ -90,7 +73,7 @@ trunk build --release
 
 ## Tests
 - `CueLogic` and `TimerPhase`/`ColorCue` are pure and should be unit-tested without a simulator.
-- Port the `update_blink_state` tests from Appendix D of `IMPLEMENTATION_PROMPT.md` verbatim — they define the exact colour-cue contract.
+- `CueLogicTests` defines the colour-cue contract. Red matches `update_blink_state` in the web app's `src/main.rs`. Green deliberately differs: it lights in the first half of each second (tenths 5–9) so that it appears the moment a round begins.
 - Unit tests must be hermetic: no network, no real AVAudioEngine, no real UIApplication, no wall-clock dependencies.
 - Add or update tests for every behaviour change.
 
@@ -101,11 +84,11 @@ Before marking work complete, run and report:
 1. Compile check (no signing required):
    ```
    xcodebuild -project EMOMTimer.xcodeproj -target EMOMTimer \
-     -sdk iphonesimulator26.5 CODE_SIGNING_ALLOWED=NO build
+     -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
    ```
    For device builds with a provisioned team: `xcodebuild -scheme EMOMTimer -destination 'generic/platform=iOS' build`
 
-2. Tests (if a test target exists):
+2. Tests:
    ```
    xcodebuild -project EMOMTimer.xcodeproj -scheme EMOMTimer \
      -destination 'platform=iOS Simulator,id=<UDID>' test
