@@ -24,6 +24,10 @@
 		BB00000000000000001003 /* CueLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001002 /* CueLogicTests.swift */; };
 		BB00000000000000001015 /* CueLogic.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002003 /* CueLogic.swift */; };
 		BB00000000000000001016 /* ColorCue.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002002 /* ColorCue.swift */; };
+		BB00000000000000001018 /* TimerEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001017 /* TimerEngineTests.swift */; };
+		BB00000000000000001020 /* ServiceDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001019 /* ServiceDoubles.swift */; };
+		BB00000000000000001021 /* TimerEngine.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002004 /* TimerEngine.swift */; };
+		BB00000000000000001022 /* TimerPhase.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002001 /* TimerPhase.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +59,8 @@
 		AA00000000000000002012 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
 		BB00000000000000001001 /* EMOMTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EMOMTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB00000000000000001002 /* CueLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueLogicTests.swift; sourceTree = "<group>"; };
+		BB00000000000000001017 /* TimerEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerEngineTests.swift; sourceTree = "<group>"; };
+		BB00000000000000001019 /* ServiceDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceDoubles.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -134,6 +140,8 @@
 			isa = PBXGroup;
 			children = (
 				BB00000000000000001002 /* CueLogicTests.swift */,
+				BB00000000000000001017 /* TimerEngineTests.swift */,
+				BB00000000000000001019 /* ServiceDoubles.swift */,
 			);
 			path = EMOMTimerTests;
 			sourceTree = "<group>";
@@ -169,7 +177,7 @@
 		};
 		BB00000000000000001008 /* EMOMTimerTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = BB00000000000000001011 /* Build configuration list for PBXNativeTarget "EMOMTimerTests" */;
+			buildConfigurationList = BB00000000000000001014 /* Build configuration list for PBXNativeTarget "EMOMTimerTests" */;
 			buildPhases = (
 				BB00000000000000001004 /* Sources */,
 				BB00000000000000001005 /* Frameworks */,
@@ -258,6 +266,10 @@
 				BB00000000000000001016 /* ColorCue.swift in TestSources */,
 				BB00000000000000001015 /* CueLogic.swift in TestSources */,
 				BB00000000000000001003 /* CueLogicTests.swift in Sources */,
+				BB00000000000000001021 /* TimerEngine.swift in TestSources */,
+				BB00000000000000001022 /* TimerPhase.swift in TestSources */,
+				BB00000000000000001018 /* TimerEngineTests.swift in Sources */,
+				BB00000000000000001020 /* ServiceDoubles.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

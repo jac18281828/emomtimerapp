@@ -42,6 +42,9 @@ final class TimerEngine {
     private var roundStartDate: Date = .now
     private var pausedRemaining: Double
 
+    /// Supplies the current time; tests substitute a controlled clock.
+    private let now: () -> Date
+
     // MARK: - Services
 
     private let audio      = AudioCuePlayer()
@@ -76,7 +79,9 @@ final class TimerEngine {
 
     // MARK: - Init
 
-    init() {
+    init(now: @escaping () -> Date = { Date() }) {
+        self.now = now
+
         // Resolve persisted values into locals first so we can initialize all
         // stored properties before any self-access (Swift init rules).
         let stored = UserDefaults.standard.double(forKey: Self.intervalKey)
@@ -99,7 +104,7 @@ final class TimerEngine {
 
         case .paused:
             // Resume: reanchor the wall-clock so remaining = pausedRemaining
-            roundStartDate = Date().addingTimeInterval(-(intervalDuration - pausedRemaining))
+            roundStartDate = now().addingTimeInterval(-(intervalDuration - pausedRemaining))
             phase = .running
             screenWake.enable()
             startFrameTimer()
@@ -107,7 +112,7 @@ final class TimerEngine {
         case .idle:
             // Fresh start (or restart after last round finished)
             if currentRound >= rounds { currentRound = 1 }
-            roundStartDate = Date()
+            roundStartDate = now()
             resetEffectTracking()
             phase = .running
             audio.activate()
@@ -188,7 +193,7 @@ final class TimerEngine {
         switch phase {
         case .running:
             // Shift the wall-clock anchor so that the derived remaining equals newRemaining.
-            roundStartDate = Date().addingTimeInterval(-(newInterval - newRemaining))
+            roundStartDate = now().addingTimeInterval(-(newInterval - newRemaining))
             displayRemaining = newRemaining
         case .paused:
             pausedRemaining  = newRemaining
@@ -260,12 +265,12 @@ final class TimerEngine {
         frameTimer = nil
     }
 
-    private func processFrame() {
+    func processFrame() {
         guard phase == .running else { return }
         blinkSuppressed = false   // clear_blink_state: one tick after an adjustment
 
-        let now = Date()
-        var r   = intervalDuration - now.timeIntervalSince(roundStartDate)
+        let frameDate = now()
+        var r = intervalDuration - frameDate.timeIntervalSince(roundStartDate)
 
         // Advance through any round boundaries that have passed.
         // Phase-lock: move anchor by exactly one intervalDuration per boundary
@@ -278,7 +283,7 @@ final class TimerEngine {
             }
             roundStartDate = roundStartDate.addingTimeInterval(intervalDuration)
             currentRound  += 1
-            r              = intervalDuration - now.timeIntervalSince(roundStartDate)
+            r              = intervalDuration - frameDate.timeIntervalSince(roundStartDate)
             boundariesCrossed += 1
         }
 
@@ -322,8 +327,15 @@ final class TimerEngine {
         }
         // Deactivate audio after the finish tone has time to play.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            self?.audio.deactivate()
+            self?.releaseAudioAfterFinish()
         }
+    }
+
+    /// A new session may start while the finish tone is still playing; it owns
+    /// the audio session from then on, so only an idle engine releases it.
+    func releaseAudioAfterFinish() {
+        guard phase == .idle else { return }
+        audio.deactivate()
     }
 
     private func resetEffectTracking() {
