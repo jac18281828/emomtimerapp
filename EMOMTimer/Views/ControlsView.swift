@@ -99,8 +99,10 @@ private struct DeckKey: View {
     let label: String
     let action: () -> Void
 
-    @State private var pressed = false
-    @State private var holding = false
+    /// Resets on release and on cancellation. `onEnded` alone misses touches
+    /// the system cancels, which would leave a key repeating with no finger on it.
+    @GestureState private var pressed = false
+    @State private var hasFired = false
     @State private var pulse = 0
 
     var body: some View {
@@ -124,19 +126,19 @@ private struct DeckKey: View {
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .gesture(
             DragGesture(minimumDistance: 0)
+                .updating($pressed) { _, isPressed, _ in isPressed = true }
                 .onChanged { _ in
-                    guard !pressed else { return }
-                    pressed = true
+                    guard !hasFired else { return }
+                    hasFired = true
                     fire()
-                    if repeats { holding = true }
                 }
-                .onEnded { _ in
-                    pressed = false
-                    holding = false
-                }
+                .onEnded { _ in hasFired = false }
         )
-        .task(id: holding) {
-            guard holding else { return }
+        .onChange(of: pressed) { _, isPressed in
+            if !isPressed { hasFired = false }
+        }
+        .task(id: pressed) {
+            guard pressed && repeats else { return }
             try? await Task.sleep(for: .seconds(0.4))   // delay before scrub
             while !Task.isCancelled {
                 fire()
