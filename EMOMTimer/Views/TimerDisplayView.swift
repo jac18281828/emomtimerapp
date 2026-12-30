@@ -11,6 +11,16 @@
 
 import SwiftUI
 
+private extension ColorCue {
+    var timerColor: Color {
+        switch self {
+        case .none:  .black
+        case .green: .green
+        case .red:   .red
+        }
+    }
+}
+
 struct TimerDisplayView: View {
     @Environment(TimerEngine.self) private var engine
 
