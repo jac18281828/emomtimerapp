@@ -1,40 +1,47 @@
-# EMOM Timer iOS App
+# EMOM Timer
 
-A simple iOS app that displays the EMOM (Every Minute on the Minute) Timer web application in a native WebKit view.
+EMOM Timer paces your Every Minute on the Minute workouts. Start a set on each
+beep, then rest until the next.
 
-## Features
+## Setting a workout
 
-- Native iOS wrapper for the EMOM Timer web application
-- Full-screen WebKit view for optimal workout experience
-- Supports both iPhone and iPad
-- Portrait and landscape orientations
+The default workout is five one-minute rounds. Change the interval or the number
+of rounds at any time, even mid-workout, and the app remembers your settings.
+**Stop** ends the workout; **Reset** restores the default.
 
-## Requirements
+## Following the cues
 
-- iOS 15.0 or later
-- Xcode 14.0 or later
-- Swift 5.0
+The last three seconds of each round beep and blink red. A higher beep starts
+the next round, which blinks green. The beeps play over your music, even in
+silent mode.
+
+Keep the app on screen while you train. In the background it keeps time but
+makes no sound.
+
+## Privacy
+
+The app collects no data and never uses the network.
 
 ## Building
 
-1. Open `EMOMTimer.xcodeproj` in Xcode
-2. Select your target device or simulator
-3. Build and run the project (⌘R)
+You need Xcode and a device or simulator running iOS 17 or later. Open
+`EMOMTimer.xcodeproj` and press ⌘R. To run on your own device, first choose
+your team under Signing & Capabilities.
 
-## App Store Preparation
+To run the tests:
 
-Before submitting to the App Store:
+```sh
+xcodebuild -project EMOMTimer.xcodeproj -scheme EMOMTimer \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
 
-1. Add app icons in `EMOMTimer/Assets.xcassets/AppIcon.appiconset/`
-2. Update the `DEVELOPMENT_TEAM` in the project settings with your Apple Developer Team ID
-3. Update `PRODUCT_BUNDLE_IDENTIFIER` if needed (currently set to `com.emomtimer.app`)
-4. Add appropriate privacy descriptions in `Info.plist` if required
-5. Test thoroughly on physical devices
-
-## License
-
-This project is licensed under the BSD-3-Clause License - see the [LICENSE](LICENSE) file for details.
+Contributors and coding agents should read [AGENTS.md](AGENTS.md) first.
 
 ## Credits
 
-EMOM Timer web application: http://emom-timer-us-east-2-504242000181.s3-website.us-east-2.amazonaws.com
+This is a native port of the
+[EMOM Timer web app](https://github.com/jac18281828/emomtimer).
+
+## License
+
+BSD 3-Clause. See [LICENSE](LICENSE).
