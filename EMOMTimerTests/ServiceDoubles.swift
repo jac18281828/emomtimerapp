@@ -2,7 +2,7 @@
 //  ServiceDoubles.swift
 //  EMOMTimerTests
 //
-//  Copyright (c) 2025 John Cairns. All rights reserved.
+//  Copyright (c) 2023-2026 John Cairns
 //  Licensed under BSD-3-Clause License
 //
 //  Stand-ins for the hardware services. This target compiles TimerEngine.swift

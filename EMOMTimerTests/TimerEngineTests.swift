@@ -2,7 +2,7 @@
 //  TimerEngineTests.swift
 //  EMOMTimerTests
 //
-//  Copyright (c) 2025 John Cairns. All rights reserved.
+//  Copyright (c) 2023-2026 John Cairns
 //  Licensed under BSD-3-Clause License
 //
 
