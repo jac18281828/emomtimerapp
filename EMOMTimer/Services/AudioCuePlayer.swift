@@ -19,7 +19,7 @@ final class AudioCuePlayer {
     private static let format = AVAudioFormat(
         standardFormatWithSampleRate: sampleRate, channels: 1)!
 
-    // Pre-generated buffers — built lazily once on first activate.
+    // Pre-generated buffers — rebuilt when activate follows deactivate.
     private var countdownBuffer: AVAudioPCMBuffer?
     private var boundaryBuffer:  AVAudioPCMBuffer?
     private var finishBuffer:    AVAudioPCMBuffer?

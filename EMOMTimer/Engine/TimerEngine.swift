@@ -9,9 +9,9 @@
 //
 //  Timing model: instead of accumulating ticks (like the Rust/WASM source's
 //  CountdownTimer which fought browser throttling), all time is derived from
-//  Date() — the system clock is the single source of truth.
+//  now() — the system clock is the single source of truth.
 //
-//    elapsed   = Date().timeIntervalSince(roundStartDate)
+//    elapsed   = now().timeIntervalSince(roundStartDate)
 //    remaining = intervalDuration - elapsed
 //
 //  Round rollover: advance roundStartDate by exactly one intervalDuration
@@ -44,6 +44,9 @@ final class TimerEngine {
 
     /// Supplies the current time; tests substitute a controlled clock.
     private let now: () -> Date
+
+    /// Runs work after a delay in seconds; tests run it when they choose.
+    private let runLater: (TimeInterval, @escaping () -> Void) -> Void
 
     // MARK: - Services
 
@@ -82,8 +85,14 @@ final class TimerEngine {
 
     // MARK: - Init
 
-    init(now: @escaping () -> Date = { Date() }) {
+    init(
+        now: @escaping () -> Date = { Date() },
+        runLater: @escaping (TimeInterval, @escaping () -> Void) -> Void = { delay, work in
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+        }
+    ) {
         self.now = now
+        self.runLater = runLater
 
         // Resolve persisted values into locals first so we can initialize all
         // stored properties before any self-access (Swift init rules).
@@ -299,8 +308,7 @@ final class TimerEngine {
         displayRemaining = r
 
         // The cue means "go now", so a round that began while the app was
-        // suspended stays silent. Each boundary is crossed once, so no
-        // record of past cues is needed to prevent repeats.
+        // suspended stays silent.
         if crossedBoundary {
             lastBeepR = -1  // reset countdown tracking for new round
             if frameDate.timeIntervalSince(roundStartDate) < Self.boundaryCueWindow {
@@ -334,14 +342,14 @@ final class TimerEngine {
             firedFinish = true
         }
         // Deactivate audio after the finish tone has time to play.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+        runLater(0.5) { [weak self] in
             self?.releaseAudioAfterFinish()
         }
     }
 
     /// A new session may start while the finish tone is still playing; it owns
     /// the audio session from then on, so only an idle engine releases it.
-    func releaseAudioAfterFinish() {
+    private func releaseAudioAfterFinish() {
         guard phase == .idle else { return }
         audio.deactivate()
     }

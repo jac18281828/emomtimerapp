@@ -10,7 +10,7 @@
 //
 
 final class AudioCuePlayer {
-    /// The most recently created player, so a test can inspect its engine's audio.
+    /// The most recently created instance, so a test can inspect its engine's.
     private(set) static var latest: AudioCuePlayer?
 
     private(set) var isActive = false
@@ -27,9 +27,15 @@ final class AudioCuePlayer {
     func playFinishTone() {}
 }
 
-struct Haptics {
+final class Haptics {
+    private(set) static var latest: Haptics?
+
+    private(set) var boundaryTaps = 0
+
+    init() { Self.latest = self }
+
     func prepare() {}
-    func fireBoundary() {}
+    func fireBoundary() { boundaryTaps += 1 }
     func fireTick() {}
 }
 

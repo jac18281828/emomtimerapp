@@ -90,7 +90,7 @@ Before marking work complete, run and report:
    - Portrait and landscape: clean layout, no digit jitter
 
 4. For audio, haptic or screen-wake changes, on a physical device. A simulator cannot prove these, so report them as unchecked if no device is available:
-   - Countdown beep on each of the last 3 s; boundary beep and haptic at each round start
+   - Countdown beep on each of the last 3 s; boundary beep and haptic at the start of every round after the first
    - Music from another app continues under the beeps
    - Screen stays awake while running; idle timer restored on pause/finish
 

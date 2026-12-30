@@ -5,12 +5,11 @@
 //  Copyright (c) 2023-2026 John Cairns
 //  Licensed under BSD-3-Clause License
 //
-//  Ports the update_blink_state tests from Appendix D of IMPLEMENTATION_PROMPT.md
-//  and adds coverage for CueLogic.decompose.
+//  Ports the update_blink_state tests from the web app's src/main.rs and adds
+//  coverage for CueLogic.decompose.
 //
-//  One deliberate deviation from the source is noted inline: green is solid
-//  (no t≤4 gate), so the native port fires green immediately at the round
-//  boundary rather than 0.5 s later.
+//  Green deliberately differs from the source: it lights for tenths 5–9 rather
+//  than 0–4, so that it appears at the round boundary instead of 0.5 s later.
 //
 
 import XCTest

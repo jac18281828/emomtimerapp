@@ -12,10 +12,16 @@ final class TimerEngineTests: XCTestCase {
     private var clock = Date(timeIntervalSinceReferenceDate: 0)
     private var engine: TimerEngine!
     private var audio: AudioCuePlayer!
+    private var haptics: Haptics!
+    private var delayedWork: [() -> Void] = []
 
     override func setUpWithError() throws {
-        engine = TimerEngine(now: { [unowned self] in clock })
+        engine = TimerEngine(
+            now: { [unowned self] in clock },
+            runLater: { [unowned self] _, work in delayedWork.append(work) }
+        )
         audio = try XCTUnwrap(AudioCuePlayer.latest)
+        haptics = try XCTUnwrap(Haptics.latest)
         engine.reset()
     }
 
@@ -35,9 +41,16 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(engine.phase, .idle)
     }
 
+    private func runDelayedWork() {
+        XCTAssertFalse(delayedWork.isEmpty)
+        delayedWork.forEach { $0() }
+        delayedWork.removeAll()
+    }
+
     func testAudioIsReleasedAfterFinish() {
         finishSession()
-        engine.releaseAudioAfterFinish()
+        XCTAssertTrue(audio.isActive)
+        runDelayedWork()
         XCTAssertFalse(audio.isActive)
     }
 
@@ -45,18 +58,27 @@ final class TimerEngineTests: XCTestCase {
         finishSession()
         let beepsBeforeRestart = audio.audibleBoundaryBeeps
         engine.start()
-        engine.releaseAudioAfterFinish()
+        runDelayedWork()
         XCTAssertTrue(audio.isActive)
 
         advance(engine.intervalDuration)
         XCTAssertEqual(audio.audibleBoundaryBeeps, beepsBeforeRestart + 1)
     }
 
-    func testLiveBoundaryBeepsOnce() {
+    func testLiveBoundaryBeepsAndTapsOnce() {
         engine.start()
         advance(60.03)
         advance(0.03)
         XCTAssertEqual(audio.audibleBoundaryBeeps, 1)
+        XCTAssertEqual(haptics.boundaryTaps, 1)
+    }
+
+    func testReturningJustAfterABoundaryStaysSilent() {
+        engine.start()
+        advance(61)
+        XCTAssertEqual(engine.currentRound, 2)
+        XCTAssertEqual(audio.audibleBoundaryBeeps, 0)
+        XCTAssertEqual(haptics.boundaryTaps, 0)
     }
 
     func testBoundariesMissedWhileSuspendedStaySilent() {
@@ -66,6 +88,7 @@ final class TimerEngineTests: XCTestCase {
         advance(120)
         XCTAssertEqual(engine.currentRound, 4)
         XCTAssertEqual(audio.audibleBoundaryBeeps, 0)
+        XCTAssertEqual(haptics.boundaryTaps, 0)
     }
 
     func testRepeatedRoundBeepsAfterRoundsAreLoweredAndRaised() {
