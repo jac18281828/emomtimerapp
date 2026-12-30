@@ -14,6 +14,9 @@ import SwiftUI
 struct RoundsView: View {
     @Environment(TimerEngine.self) private var engine
 
+    let size: CGFloat
+    let dividerGap: CGFloat
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -21,8 +24,8 @@ struct RoundsView: View {
                 Spacer()
                 Text(engine.intervalString)
             }
-            .font(.system(size: 24).monospacedDigit())
-            .padding(.bottom, 12)
+            .font(.system(size: size).monospacedDigit())
+            .padding(.bottom, dividerGap)
 
             // Hairline divider: rgba(255,255,255,0.2)
             Rectangle()

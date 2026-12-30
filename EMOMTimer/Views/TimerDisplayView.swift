@@ -24,6 +24,8 @@ private extension ColorCue {
 struct TimerDisplayView: View {
     @Environment(TimerEngine.self) private var engine
 
+    let size: CGFloat
+
     // Tenths-digit continuous pulse: scale 1.0↔1.02, opacity 1.0↔0.95, 0.25 s
     @State private var tenthsScale:   CGFloat = 1.0
     @State private var tenthsOpacity: Double  = 1.0
@@ -51,7 +53,7 @@ struct TimerDisplayView: View {
                 .scaleEffect(tenthsScale)
                 .opacity(tenthsOpacity)
         }
-        .font(.system(size: 96, weight: .thin).monospacedDigit())
+        .font(.system(size: size, weight: .thin).monospacedDigit())
         .minimumScaleFactor(0.35)
         .lineLimit(1)
         // White glow replicating .timerDisplay text-shadow

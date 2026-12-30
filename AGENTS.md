@@ -8,7 +8,7 @@ A fully native, fully offline SwiftUI iOS app — an EMOM (Every Minute on the M
 
 ## Layout
 - `Engine/` owns all state and timing, `Services/` wraps hardware, `Views/` only render.
-- `EMOMTimerTests` has no host app. It compiles the `Engine/` files directly and replaces `Services/` with same-named types in `ServiceDoubles.swift`. Add any new engine file to both targets, and mirror any service API change in the doubles.
+- `EMOMTimerTests` has no host app. It compiles the `Engine/` files and `LayoutMetrics.swift` directly and replaces `Services/` with same-named types in `ServiceDoubles.swift`. Add any new engine file to both targets, and mirror any service API change in the doubles.
 - `project.pbxproj` lists every file by hand. A new file does not compile until it is added there.
 
 ## Sister Repository
@@ -50,6 +50,7 @@ The iOS app differs from it deliberately. Do not "fix" these to match:
 - Audio session category is `.playback + .mixWithOthers`: beeps are audible on silent and play alongside the user's music.
 - `AudioCuePlayer` reports lost output through `onRecoveryNeeded`, `TimerEngine` recovers only while running, and after an engine stop the player needs `stop()` before `play()`.
 - `UIApplication.isIdleTimerDisabled` must be `true` while running and restored to `false` on pause/stop/finish.
+- Sizes come from `LayoutMetrics`, which follows the web app's `style.css`, apart from larger digits on phones, and measures the window rather than the device.
 - **Background animations must not use `@State` booleans + `withAnimation(.repeatForever)`** — these can be interrupted by SwiftUI re-renders and produce visible jumps. All background motion in `LiquidGlassBackground` is driven by `TimelineView(.animation)` + `sin/cos(t)`, which is mathematically continuous and immune to view updates.
 - **No SwiftUI animation on the colour-cue transitions** — the red/green blink is intentionally abrupt (the CSS source has no transition). Adding `animation(...)` fights the 2 Hz on/off rhythm and looks glitchy. Keep `.foregroundColor` changes instantaneous.
 

@@ -87,6 +87,10 @@ private func keyShape(_ tint: KeyTint) -> some View {
 
 // MARK: - Transport key
 
+private extension EnvironmentValues {
+    @Entry var keyScale: CGFloat = 1
+}
+
 /// A chunky glass key: SF Symbol over a small caption, hard press-scale, a
 /// haptic per press, and optional press-and-hold auto-repeat (for scrubbing).
 private struct DeckKey: View {
@@ -99,6 +103,8 @@ private struct DeckKey: View {
     let label: String
     let action: () -> Void
 
+    @Environment(\.keyScale) private var scale
+
     /// Resets on release and on cancellation. `onEnded` alone misses touches
     /// the system cancels, which would leave a key repeating with no finger on it.
     @GestureState private var pressed = false
@@ -106,20 +112,20 @@ private struct DeckKey: View {
     @State private var pulse = 0
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 3 * scale) {
             Image(systemName: systemImage)
-                .font(.system(size: iconSize, weight: .semibold))
-                .frame(height: iconSize + 2)
+                .font(.system(size: iconSize * scale, weight: .semibold))
+                .frame(height: (iconSize + 2) * scale)
             if let caption {
                 Text(caption)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 11 * scale, weight: .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
         }
         .foregroundStyle(tint.foreground)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 11)
+        .padding(.vertical, 11 * scale)
         .background(keyShape(tint))
         .scaleEffect(pressed ? 0.90 : 1.0)
         .animation(.easeOut(duration: 0.08), value: pressed)
@@ -164,17 +170,20 @@ struct ControlsView: View {
     @Environment(TimerEngine.self) private var engine
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    let scale: CGFloat
+
     var body: some View {
-        VStack(spacing: verticalSizeClass == .compact ? 8 : 12) {
+        VStack(spacing: (verticalSizeClass == .compact ? 8 : 12) * scale) {
             transportStrip
             utilityRow
         }
+        .environment(\.keyScale, scale)
     }
 
     // MARK: Transport strip (7 keys: −Rnd ◀◀ ◀ ▶/❚❚ ▶ ▶▶ +Rnd)
 
     private var transportStrip: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 5 * scale) {
             DeckKey(systemImage: "backward.end.fill", caption: "−Rnd",
                     label: "One fewer round") { engine.adjustRounds(-1) }
 
@@ -206,14 +215,14 @@ struct ControlsView: View {
     // MARK: Utility row (stop / reset)
 
     private var utilityRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 10 * scale) {
             DeckKey(systemImage: "stop.fill", caption: "Stop", tint: .stop, iconSize: 18,
                     label: "Stop and clear this session") { engine.stop() }
-                .frame(maxWidth: 120)
+                .frame(maxWidth: 120 * scale)
 
             DeckKey(systemImage: "arrow.counterclockwise", caption: "Reset", iconSize: 18,
                     label: "Reset to one minute, five rounds") { engine.reset() }
-                .frame(maxWidth: 120)
+                .frame(maxWidth: 120 * scale)
         }
     }
 
