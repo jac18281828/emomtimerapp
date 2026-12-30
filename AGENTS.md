@@ -25,15 +25,6 @@ The web app this iOS app was ported from lives at `https://github.com/jac1828182
 
 **Visual feedback:** blink states (Red at round end, Green at round start) and a liquid-glass aesthetic (animated gradient, cloud layer, glass card). The iOS port reproduces these natively.
 
-**Sister repo completion gates** (run there, not here, when changing the web app):
-```
-cargo check
-cargo fmt --all -- --check
-cargo clippy --all-targets --all-features --no-deps -- -D warnings
-cargo test
-trunk build --release
-```
-
 ## Workflow
 1. Read every file you plan to change and directly related modules.
 2. Summarize current behavior and the invariants that must be preserved.
