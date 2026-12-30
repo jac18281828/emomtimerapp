@@ -24,6 +24,7 @@
 		BB00000000000000001003 /* CueLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001002 /* CueLogicTests.swift */; };
 		BB00000000000000001015 /* CueLogic.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002003 /* CueLogic.swift */; };
 		BB00000000000000001016 /* ColorCue.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002002 /* ColorCue.swift */; };
+		AA00000000000000003013 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002013 /* PrivacyInfo.xcprivacy */; };
 		BB00000000000000001018 /* TimerEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001017 /* TimerEngineTests.swift */; };
 		BB00000000000000001020 /* ServiceDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001019 /* ServiceDoubles.swift */; };
 		BB00000000000000001021 /* TimerEngine.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002004 /* TimerEngine.swift */; };
@@ -59,6 +60,7 @@
 		AA00000000000000002012 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
 		BB00000000000000001001 /* EMOMTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EMOMTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB00000000000000001002 /* CueLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueLogicTests.swift; sourceTree = "<group>"; };
+		AA00000000000000002013 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BB00000000000000001017 /* TimerEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerEngineTests.swift; sourceTree = "<group>"; };
 		BB00000000000000001019 /* ServiceDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceDoubles.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -96,6 +98,7 @@
 				A1B2C3D4E5F6789012345602 /* EMOMApp.swift */,
 				A1B2C3D4E5F6789012345604 /* Assets.xcassets */,
 				A1B2C3D4E5F6789012345605 /* Info.plist */,
+				AA00000000000000002013 /* PrivacyInfo.xcprivacy */,
 				AA00000000000000001001 /* Engine */,
 				AA00000000000000001002 /* Services */,
 				AA00000000000000001003 /* Views */,
@@ -233,6 +236,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2C3D4E5F6789012345603 /* Assets.xcassets in Resources */,
+				AA00000000000000003013 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
