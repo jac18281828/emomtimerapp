@@ -54,7 +54,6 @@ final class TimerEngine {
     // MARK: - Effect-firing guards (prevent double-firing)
 
     private var lastBeepR: Int = -1            // last r value for which a countdown beep fired
-    private var firedBoundaryForRound: Int = 0 // round number for which boundary beep+haptic fired
     private var firedFinish = false
     // Mirrors clear_blink_state() from the Rust source: set to true by any
     // interval/round adjustment, cleared on the next processFrame tick.
@@ -76,6 +75,10 @@ final class TimerEngine {
     /// 0-second interval makes a started session cascade through every round
     /// in a single frame. 1 s is the smallest value that keeps the timer sane.
     private static let minInterval = 1.0
+
+    /// How recently a round must have begun for its beep and haptic to fire.
+    /// Spans several 30 Hz frames, yet is too short for a late cue to mislead.
+    private static let boundaryCueWindow = 0.25
 
     // MARK: - Init
 
@@ -275,7 +278,7 @@ final class TimerEngine {
         // Advance through any round boundaries that have passed.
         // Phase-lock: move anchor by exactly one intervalDuration per boundary
         // so that boundaries stay aligned to the original start time.
-        var boundariesCrossed = 0
+        var crossedBoundary = false
         while r <= 0 {
             guard currentRound < rounds else {
                 finishSession()
@@ -284,21 +287,20 @@ final class TimerEngine {
             roundStartDate = roundStartDate.addingTimeInterval(intervalDuration)
             currentRound  += 1
             r              = intervalDuration - frameDate.timeIntervalSince(roundStartDate)
-            boundariesCrossed += 1
+            crossedBoundary = true
         }
 
         displayRemaining = r
 
-        // Boundary beep + haptic — only for real-time crossings (not catch-up).
-        if boundariesCrossed == 1 && firedBoundaryForRound < currentRound {
-            audio.playBoundaryBeep()
-            haptics.fireBoundary()
-            firedBoundaryForRound = currentRound
+        // The cue means "go now", so a round that began while the app was
+        // suspended stays silent. Each boundary is crossed once, so no
+        // record of past cues is needed to prevent repeats.
+        if crossedBoundary {
             lastBeepR = -1  // reset countdown tracking for new round
-        } else if boundariesCrossed > 1 {
-            // Caught up across multiple rounds while backgrounded — skip audio.
-            firedBoundaryForRound = currentRound
-            lastBeepR = -1
+            if frameDate.timeIntervalSince(roundStartDate) < Self.boundaryCueWindow {
+                audio.playBoundaryBeep()
+                haptics.fireBoundary()
+            }
         }
 
         // Last-3-second countdown beeps — once per whole second, gated on R > 7.
@@ -340,7 +342,6 @@ final class TimerEngine {
 
     private func resetEffectTracking() {
         lastBeepR             = -1
-        firedBoundaryForRound = 0
         firedFinish           = false
     }
 }

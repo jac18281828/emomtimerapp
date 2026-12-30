@@ -74,7 +74,7 @@ trunk build --release
 - Avoid namespace prefixes or suffixes.
 
 ## Key Invariants
-- `TimerEngine.processFrame()` must never fire audio or haptics for round boundaries skipped while the app was in the background — only for boundaries crossed in real time (the `boundariesCrossed == 1` guard).
+- `TimerEngine.processFrame()` must never fire audio or haptics for round boundaries skipped while the app was in the background. The boundary cue means "go now": fire it only when the current round began within `boundaryCueWindow`. Do not infer this from the number of boundaries crossed, because one missed round looks the same as one live round.
 - `CueLogic.colorCue(R:r:t:round:)` is the single source of truth for colour cues. Do not replicate its logic elsewhere.
 - `roundStartDate` advances by exactly `intervalDuration` per boundary (phase-lock) — do not set it to `Date()` on round rollover.
 - Audio session category is `.playback + .mixWithOthers`: beeps are audible on silent and play alongside the user's music.

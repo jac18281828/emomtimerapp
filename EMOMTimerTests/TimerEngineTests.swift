@@ -52,6 +52,36 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(audio.audibleBoundaryBeeps, beepsBeforeRestart + 1)
     }
 
+    func testLiveBoundaryBeepsOnce() {
+        engine.start()
+        advance(60.03)
+        advance(0.03)
+        XCTAssertEqual(audio.audibleBoundaryBeeps, 1)
+    }
+
+    func testBoundariesMissedWhileSuspendedStaySilent() {
+        engine.start()
+        advance(80)
+        XCTAssertEqual(engine.currentRound, 2)
+        advance(120)
+        XCTAssertEqual(engine.currentRound, 4)
+        XCTAssertEqual(audio.audibleBoundaryBeeps, 0)
+    }
+
+    func testRepeatedRoundBeepsAfterRoundsAreLoweredAndRaised() {
+        engine.start()
+        advance(60)
+        advance(60)
+        XCTAssertEqual(engine.currentRound, 3)
+        engine.adjustRounds(-3)
+        XCTAssertEqual(engine.currentRound, 2)
+        engine.adjustRounds(3)
+
+        advance(60)
+        XCTAssertEqual(engine.currentRound, 3)
+        XCTAssertEqual(audio.audibleBoundaryBeeps, 3)
+    }
+
     func testRoundsAdvanceInPhaseWithTheStart() {
         engine.start()
         advance(60.25)
