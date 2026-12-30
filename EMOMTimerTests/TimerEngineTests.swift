@@ -88,4 +88,70 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(engine.currentRound, 2)
         XCTAssertEqual(engine.displayRemaining, 59.75, accuracy: 0.001)
     }
+
+    func testLostOutputIsRecoveredWhileRunning() {
+        engine.start()
+        audio.loseOutput()
+        audio.onRecoveryNeeded?()
+        XCTAssertTrue(audio.isActive)
+
+        advance(engine.intervalDuration)
+        XCTAssertEqual(audio.audibleBoundaryBeeps, 1)
+    }
+
+    func testRecoveryLeavesAudioInactiveWhilePaused() {
+        engine.start()
+        engine.pause()
+        audio.loseOutput()
+        audio.onRecoveryNeeded?()
+        XCTAssertFalse(audio.isActive)
+    }
+
+    func testRecoveryLeavesAudioInactiveWhileIdle() {
+        audio.loseOutput()
+        audio.onRecoveryNeeded?()
+        XCTAssertFalse(audio.isActive)
+    }
+
+    func testResumeRestoresLostOutput() {
+        engine.start()
+        engine.pause()
+        audio.loseOutput()
+        engine.start()
+        XCTAssertTrue(audio.isActive)
+
+        advance(engine.intervalDuration)
+        XCTAssertEqual(audio.audibleBoundaryBeeps, 1)
+    }
+
+    func testRecoveryHandlerDoesNotRetainTheEngine() {
+        weak var discarded: TimerEngine?
+        do {
+            let other = TimerEngine()
+            discarded = other
+        }
+        XCTAssertNil(discarded)
+    }
+
+    func testPauseClearsRedCueUntilResume() {
+        engine.start()
+        advance(57.8)
+        XCTAssertEqual(engine.colorCue, .red)
+
+        engine.pause()
+        XCTAssertEqual(engine.colorCue, .none)
+        engine.start()
+        XCTAssertEqual(engine.colorCue, .red)
+    }
+
+    func testPauseClearsGreenCueUntilResume() {
+        engine.start()
+        advance(61.25)
+        XCTAssertEqual(engine.colorCue, .green)
+
+        engine.pause()
+        XCTAssertEqual(engine.colorCue, .none)
+        engine.start()
+        XCTAssertEqual(engine.colorCue, .green)
+    }
 }

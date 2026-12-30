@@ -15,11 +15,13 @@ final class AudioCuePlayer {
 
     private(set) var isActive = false
     private(set) var audibleBoundaryBeeps = 0
+    var onRecoveryNeeded: (() -> Void)?
 
     init() { Self.latest = self }
 
     func activate() { isActive = true }
     func deactivate() { isActive = false }
+    func loseOutput() { isActive = false }
     func playCountdownBeep() {}
     func playBoundaryBeep() { if isActive { audibleBoundaryBeeps += 1 } }
     func playFinishTone() {}

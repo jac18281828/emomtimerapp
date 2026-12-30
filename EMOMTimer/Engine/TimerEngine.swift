@@ -96,6 +96,11 @@ final class TimerEngine {
         rounds           = storedRounds > 0 ? storedRounds : 5
         pausedRemaining  = interval
         displayRemaining = interval
+
+        audio.onRecoveryNeeded = { [weak self] in
+            guard let self, phase == .running else { return }
+            audio.activate()
+        }
     }
 
     // MARK: - Public intents
@@ -109,6 +114,7 @@ final class TimerEngine {
             // Resume: reanchor the wall-clock so remaining = pausedRemaining
             roundStartDate = now().addingTimeInterval(-(intervalDuration - pausedRemaining))
             phase = .running
+            audio.activate()
             screenWake.enable()
             startFrameTimer()
 
@@ -243,7 +249,7 @@ final class TimerEngine {
     }
 
     var colorCue: ColorCue {
-        guard !blinkSuppressed else { return .none }
+        guard phase == .running, !blinkSuppressed else { return .none }
         let (r, t) = CueLogic.decompose(remaining: displayRemaining)
         let R = Int(intervalDuration.rounded())
         return CueLogic.colorCue(R: R, r: r, t: t, round: currentRound)

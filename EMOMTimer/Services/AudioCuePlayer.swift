@@ -25,6 +25,34 @@ final class AudioCuePlayer {
     private var finishBuffer:    AVAudioPCMBuffer?
 
     private var ready = false
+    private var observers: [NSObjectProtocol] = []
+
+    var onRecoveryNeeded: (() -> Void)?
+
+    init() {
+        let center = NotificationCenter.default
+        let requestRecovery = { [weak self] in
+            DispatchQueue.main.async { self?.onRecoveryNeeded?() }
+        }
+        observers = [
+            center.addObserver(forName: .AVAudioEngineConfigurationChange,
+                               object: engine, queue: nil) { _ in
+                requestRecovery()
+            },
+            center.addObserver(forName: AVAudioSession.interruptionNotification,
+                               object: AVAudioSession.sharedInstance(),
+                               queue: nil) { note in
+                let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                if type == AVAudioSession.InterruptionType.ended.rawValue {
+                    requestRecovery()
+                }
+            },
+        ]
+    }
+
+    deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+    }
 
     func activate() {
         let session = AVAudioSession.sharedInstance()
@@ -34,8 +62,11 @@ final class AudioCuePlayer {
         } catch {}
 
         guard !ready else {
-            if !engine.isRunning { try? engine.start() }
-            if !player.isPlaying { player.play() }
+            if !engine.isRunning {
+                player.stop()
+                try? engine.start()
+            }
+            if engine.isRunning && !player.isPlaying { player.play() }
             return
         }
 

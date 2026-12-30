@@ -48,6 +48,7 @@ The iOS app differs from it deliberately. Do not "fix" these to match:
 - All engine time comes from `now()`, never `Date()` or a tick count, so that tests can control the clock.
 - `roundStartDate` advances by exactly `intervalDuration` per boundary (phase-lock). Do not set it to `now()` on round rollover.
 - Audio session category is `.playback + .mixWithOthers`: beeps are audible on silent and play alongside the user's music.
+- `AudioCuePlayer` reports lost output through `onRecoveryNeeded`, `TimerEngine` recovers only while running, and after an engine stop the player needs `stop()` before `play()`.
 - `UIApplication.isIdleTimerDisabled` must be `true` while running and restored to `false` on pause/stop/finish.
 - **Background animations must not use `@State` booleans + `withAnimation(.repeatForever)`** — these can be interrupted by SwiftUI re-renders and produce visible jumps. All background motion in `LiquidGlassBackground` is driven by `TimelineView(.animation)` + `sin/cos(t)`, which is mathematically continuous and immune to view updates.
 - **No SwiftUI animation on the colour-cue transitions** — the red/green blink is intentionally abrupt (the CSS source has no transition). Adding `animation(...)` fights the 2 Hz on/off rhythm and looks glitchy. Keep `.foregroundColor` changes instantaneous.
