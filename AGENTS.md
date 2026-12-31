@@ -49,6 +49,7 @@ The iOS app differs from it deliberately. Do not "fix" these to match:
 - `roundStartDate` advances by exactly `intervalDuration` per boundary (phase-lock). Do not set it to `now()` on round rollover.
 - Audio session category is `.playback + .mixWithOthers`: beeps are audible on silent and play alongside the user's music.
 - `AudioCuePlayer` reports lost output through `onRecoveryNeeded`, `TimerEngine` recovers only while running, and after an engine stop the player needs `stop()` before `play()`.
+- `AudioCuePlayer` does all its audio work in order on one serial queue, because `setActive` can block, and drops a cue that waits longer than 0.25 seconds.
 - `UIApplication.isIdleTimerDisabled` must be `true` while running and restored to `false` on pause/stop/finish.
 - Sizes come from `LayoutMetrics`, which follows the web app's `style.css`, apart from larger digits on phones, and measures the window rather than the device.
 - **Background animations must not use `@State` booleans + `withAnimation(.repeatForever)`** — these can be interrupted by SwiftUI re-renders and produce visible jumps. All background motion in `LiquidGlassBackground` is driven by `TimelineView(.animation)` + `sin/cos(t)`, which is mathematically continuous and immune to view updates.

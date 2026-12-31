@@ -15,6 +15,8 @@ import AVFoundation
 final class AudioCuePlayer {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
+    private let queue = DispatchQueue(label: "com.emomtimer.app.audio")
+    private static let cueWindow = Duration.milliseconds(250)
     private static let sampleRate: Double = 44100
     private static let format = AVAudioFormat(
         standardFormatWithSampleRate: sampleRate, channels: 1)!
@@ -55,54 +57,62 @@ final class AudioCuePlayer {
     }
 
     func activate() {
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.playback, options: .mixWithOthers)
-            try session.setActive(true)
-        } catch {}
+        queue.async { [self] in
+            let session = AVAudioSession.sharedInstance()
+            do {
+                try session.setCategory(.playback, options: .mixWithOthers)
+                try session.setActive(true)
+            } catch {}
 
-        guard !ready else {
-            if !engine.isRunning {
-                player.stop()
-                try? engine.start()
+            guard !ready else {
+                if !engine.isRunning {
+                    player.stop()
+                    try? engine.start()
+                }
+                if engine.isRunning && !player.isPlaying { player.play() }
+                return
             }
-            if engine.isRunning && !player.isPlaying { player.play() }
-            return
+
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: Self.format)
+            do {
+                try engine.start()
+            } catch {
+                return
+            }
+            player.play()
+
+            countdownBuffer = makeTone(freq: 880,  duration: 0.08)  // A5 — last-3-s beep
+            boundaryBuffer  = makeTone(freq: 1047, duration: 0.12)  // C6 — round boundary "go"
+            finishBuffer    = makeTone(freq: 1319, duration: 0.25)  // E6 — session finish
+
+            ready = true
         }
-
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: Self.format)
-        do {
-            try engine.start()
-        } catch {
-            return
-        }
-        player.play()
-
-        countdownBuffer = makeTone(freq: 880,  duration: 0.08)  // A5 — last-3-s beep
-        boundaryBuffer  = makeTone(freq: 1047, duration: 0.12)  // C6 — round boundary "go"
-        finishBuffer    = makeTone(freq: 1319, duration: 0.25)  // E6 — session finish
-
-        ready = true
     }
 
     func deactivate() {
-        player.stop()
-        engine.stop()
-        try? AVAudioSession.sharedInstance().setActive(
-            false, options: .notifyOthersOnDeactivation)
-        ready = false
+        queue.async { [self] in
+            player.stop()
+            engine.stop()
+            try? AVAudioSession.sharedInstance().setActive(
+                false, options: .notifyOthersOnDeactivation)
+            ready = false
+        }
     }
 
-    func playCountdownBeep() { schedule(countdownBuffer) }
-    func playBoundaryBeep()  { schedule(boundaryBuffer) }
-    func playFinishTone()    { schedule(finishBuffer) }
+    func playCountdownBeep() { schedule(\.countdownBuffer) }
+    func playBoundaryBeep()  { schedule(\.boundaryBuffer) }
+    func playFinishTone()    { schedule(\.finishBuffer) }
 
     // MARK: - Private
 
-    private func schedule(_ buffer: AVAudioPCMBuffer?) {
-        guard ready, let buffer else { return }
-        player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+    private func schedule(_ tone: KeyPath<AudioCuePlayer, AVAudioPCMBuffer?>) {
+        let requested = ContinuousClock.now
+        queue.async { [self] in
+            guard requested.duration(to: .now) < Self.cueWindow,
+                  ready, let buffer = self[keyPath: tone] else { return }
+            player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        }
     }
 
     private func makeTone(freq: Double, duration: Double) -> AVAudioPCMBuffer? {
