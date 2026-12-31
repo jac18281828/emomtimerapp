@@ -21,16 +21,16 @@
 		AA00000000000000003010 /* TimerDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002010 /* TimerDisplayView.swift */; };
 		AA00000000000000003011 /* RoundsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002011 /* RoundsView.swift */; };
 		AA00000000000000003012 /* ControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002012 /* ControlsView.swift */; };
+		AA00000000000000003013 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002013 /* PrivacyInfo.xcprivacy */; };
 		AA00000000000000003014 /* LayoutMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002014 /* LayoutMetrics.swift */; };
 		BB00000000000000001003 /* CueLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001002 /* CueLogicTests.swift */; };
-		BB00000000000000001015 /* CueLogic.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002003 /* CueLogic.swift */; };
-		BB00000000000000001016 /* ColorCue.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002002 /* ColorCue.swift */; };
-		AA00000000000000003013 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002013 /* PrivacyInfo.xcprivacy */; };
+		BB00000000000000001015 /* CueLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002003 /* CueLogic.swift */; };
+		BB00000000000000001016 /* ColorCue.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002002 /* ColorCue.swift */; };
 		BB00000000000000001018 /* TimerEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001017 /* TimerEngineTests.swift */; };
 		BB00000000000000001020 /* ServiceDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001019 /* ServiceDoubles.swift */; };
-		BB00000000000000001021 /* TimerEngine.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002004 /* TimerEngine.swift */; };
-		BB00000000000000001022 /* TimerPhase.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002001 /* TimerPhase.swift */; };
-		BB00000000000000001023 /* LayoutMetrics.swift in TestSources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002014 /* LayoutMetrics.swift */; };
+		BB00000000000000001021 /* TimerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002004 /* TimerEngine.swift */; };
+		BB00000000000000001022 /* TimerPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002001 /* TimerPhase.swift */; };
+		BB00000000000000001023 /* LayoutMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002014 /* LayoutMetrics.swift */; };
 		BB00000000000000001025 /* LayoutMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001024 /* LayoutMetricsTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -61,10 +61,10 @@
 		AA00000000000000002010 /* TimerDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerDisplayView.swift; sourceTree = "<group>"; };
 		AA00000000000000002011 /* RoundsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundsView.swift; sourceTree = "<group>"; };
 		AA00000000000000002012 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
+		AA00000000000000002013 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AA00000000000000002014 /* LayoutMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutMetrics.swift; sourceTree = "<group>"; };
 		BB00000000000000001001 /* EMOMTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EMOMTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB00000000000000001002 /* CueLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueLogicTests.swift; sourceTree = "<group>"; };
-		AA00000000000000002013 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BB00000000000000001017 /* TimerEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerEngineTests.swift; sourceTree = "<group>"; };
 		BB00000000000000001019 /* ServiceDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceDoubles.swift; sourceTree = "<group>"; };
 		BB00000000000000001024 /* LayoutMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutMetricsTests.swift; sourceTree = "<group>"; };
@@ -109,6 +109,15 @@
 				AA00000000000000001003 /* Views */,
 			);
 			path = EMOMTimer;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6789012345609 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6789012345600 /* EMOMTimer.app */,
+				BB00000000000000001001 /* EMOMTimerTests.xctest */,
+			);
+			name = Products;
 			sourceTree = "<group>";
 		};
 		AA00000000000000001001 /* Engine */ = {
@@ -156,15 +165,6 @@
 			path = EMOMTimerTests;
 			sourceTree = "<group>";
 		};
-		A1B2C3D4E5F6789012345609 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				A1B2C3D4E5F6789012345600 /* EMOMTimer.app */,
-				BB00000000000000001001 /* EMOMTimerTests.xctest */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -210,7 +210,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
-				LastUpgradeCheck = 1500;
+				LastUpgradeCheck = 2730;
 				TargetAttributes = {
 					BB00000000000000001008 = {
 						CreatedOnToolsVersion = 15.0;
@@ -275,14 +275,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BB00000000000000001016 /* ColorCue.swift in TestSources */,
-				BB00000000000000001015 /* CueLogic.swift in TestSources */,
+				BB00000000000000001016 /* ColorCue.swift in Sources */,
+				BB00000000000000001015 /* CueLogic.swift in Sources */,
 				BB00000000000000001003 /* CueLogicTests.swift in Sources */,
-				BB00000000000000001021 /* TimerEngine.swift in TestSources */,
-				BB00000000000000001022 /* TimerPhase.swift in TestSources */,
+				BB00000000000000001021 /* TimerEngine.swift in Sources */,
+				BB00000000000000001022 /* TimerPhase.swift in Sources */,
 				BB00000000000000001018 /* TimerEngineTests.swift in Sources */,
 				BB00000000000000001020 /* ServiceDoubles.swift in Sources */,
-				BB00000000000000001023 /* LayoutMetrics.swift in TestSources */,
+				BB00000000000000001023 /* LayoutMetrics.swift in Sources */,
 				BB00000000000000001025 /* LayoutMetricsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -334,6 +334,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -353,6 +354,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -394,6 +396,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -406,6 +409,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
@@ -515,20 +519,20 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A1B2C3D4E5F6789012345615 /* Build configuration list for PBXProject "EMOMTimer" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A1B2C3D4E5F6789012345616 /* Debug */,
-				A1B2C3D4E5F6789012345617 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		A1B2C3D4E5F6789012345611 /* Build configuration list for PBXNativeTarget "EMOMTimer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A1B2C3D4E5F6789012345618 /* Debug */,
 				A1B2C3D4E5F6789012345619 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D4E5F6789012345615 /* Build configuration list for PBXProject "EMOMTimer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F6789012345616 /* Debug */,
+				A1B2C3D4E5F6789012345617 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
