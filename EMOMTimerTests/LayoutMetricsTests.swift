@@ -39,6 +39,10 @@ final class LayoutMetricsTests: XCTestCase {
         assertSizes(1900, 1200, timer: 336, title: 32, rounds: 32)
     }
 
+    func testNearSquareLandscapeFollowsTheWidth() {
+        assertSizes(800, 790, timer: 200, title: 23.7, rounds: 23.7)
+    }
+
     func testNarrowPortrait() {
         assertSizes(180, 600, timer: 48, title: 24, rounds: 24)
         assertSizes(440, 900, timer: 105.6, title: 26.4, rounds: 26.4)
@@ -58,7 +62,7 @@ final class LayoutMetricsTests: XCTestCase {
 
     func testSquareWindowIsPortrait() {
         assertSizes(600, 600, timer: 150, title: 30, rounds: 30)
-        assertSizes(601, 600, timer: 192, title: 20, rounds: 20)
+        assertSizes(601, 600, timer: 150.25, title: 20, rounds: 20)
     }
 
     func testKeyScaleStaysBetweenItsLimits() {

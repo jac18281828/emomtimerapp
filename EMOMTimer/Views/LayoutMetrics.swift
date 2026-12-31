@@ -23,7 +23,7 @@ struct LayoutMetrics {
 
     init(width: CGFloat, height: CGFloat) {
         if width > height {
-            timerSize  = Self.clamp(96, 0.32 * height, 336)
+            timerSize  = Self.clamp(96, min(0.32 * height, 0.25 * width), 336)
             titleSize  = Self.clamp(20, 0.03 * height, 32)
             roundsSize = Self.clamp(20, 0.03 * height, 32)
         } else if width <= 480 {
