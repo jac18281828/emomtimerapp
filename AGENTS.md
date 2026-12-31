@@ -21,6 +21,7 @@ The iOS app differs from it deliberately. Do not "fix" these to match:
 - Interval and rounds persist across launches.
 - Stop ends the session but keeps the configuration; Reset restores 1:00 × 5.
 - Beeps, haptics and screen-wake exist only here.
+- +15 from the one-second floor gives 0:15.
 
 ## Workflow
 1. Read every file you plan to change and directly related modules.

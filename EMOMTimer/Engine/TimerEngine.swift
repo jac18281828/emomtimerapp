@@ -184,11 +184,16 @@ final class TimerEngine {
     /// Both the config interval and the in-progress remaining shift by delta,
     /// with remaining clamped to [0, newIntervalDuration].
     ///
+    /// The floor stands for zero, so +15 from it sets both to 15 seconds.
+    ///
     /// Wall-clock translation: remaining is not stored — it is derived from
     /// roundStartDate. To shift remaining by delta, move roundStartDate back
     /// by delta (adding time to remaining) or forward (subtracting).
     func adjustInterval(seconds delta: Int) {
-        let newInterval  = max(Self.minInterval, intervalDuration + Double(delta))
+        let stepsUpFromFloor = delta == 15 && intervalDuration == Self.minInterval
+        let newInterval  = stepsUpFromFloor
+            ? Double(delta)
+            : max(Self.minInterval, intervalDuration + Double(delta))
         let currentRemaining: Double
 
         switch phase {

@@ -156,6 +156,65 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertNil(discarded)
     }
 
+    private func lowerToFloor() {
+        engine.adjustInterval(seconds: -60)
+        XCTAssertEqual(engine.intervalDuration, 1)
+    }
+
+    private func assertFifteenSeconds(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(engine.intervalDuration, 15, file: file, line: line)
+        XCTAssertEqual(engine.displayRemaining, 15, accuracy: 0.001, file: file, line: line)
+    }
+
+    func testFifteenUpFromTheFloorGivesFifteenWhileIdle() {
+        lowerToFloor()
+        engine.adjustInterval(seconds: 15)
+        assertFifteenSeconds()
+
+        engine.start()
+        advance(5)
+        XCTAssertEqual(engine.displayRemaining, 10, accuracy: 0.001)
+    }
+
+    func testFifteenUpFromTheFloorGivesFifteenWhilePaused() {
+        lowerToFloor()
+        engine.start()
+        advance(0.4)
+        engine.pause()
+        engine.adjustInterval(seconds: 15)
+        assertFifteenSeconds()
+
+        engine.start()
+        advance(5)
+        XCTAssertEqual(engine.displayRemaining, 10, accuracy: 0.001)
+    }
+
+    func testFifteenUpFromTheFloorGivesFifteenWhileRunning() {
+        lowerToFloor()
+        engine.start()
+        advance(0.4)
+        engine.adjustInterval(seconds: 15)
+        assertFifteenSeconds()
+
+        advance(5)
+        XCTAssertEqual(engine.displayRemaining, 10, accuracy: 0.001)
+    }
+
+    func testOneUpFromTheFloorGivesTwo() {
+        lowerToFloor()
+        engine.adjustInterval(seconds: 1)
+        XCTAssertEqual(engine.intervalDuration, 2)
+        XCTAssertEqual(engine.displayRemaining, 2, accuracy: 0.001)
+    }
+
+    func testFifteenUpFromAboveTheFloorAddsFifteen() {
+        lowerToFloor()
+        engine.adjustInterval(seconds: 1)
+        engine.adjustInterval(seconds: 15)
+        XCTAssertEqual(engine.intervalDuration, 17)
+        XCTAssertEqual(engine.displayRemaining, 17, accuracy: 0.001)
+    }
+
     func testPauseClearsRedCueUntilResume() {
         engine.start()
         advance(57.8)
