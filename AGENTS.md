@@ -90,7 +90,7 @@ Before marking work complete, run and report:
 3. For UI-visible changes, on an iPhone and an iPad simulator:
    - Default 1:00 × 5 starts, counts down and advances through all 5 rounds
    - Green cue blinks for the first 3 s of rounds 2–5; red cue for the last 3 s of every round
-   - ±1/±15 and ±Rnd work while running and paused
+   - ±1/±15, and − and + beside the round count, work while running and paused
    - Reset returns to 1:00 × 5
    - Portrait and landscape: clean layout, no digit jitter
 

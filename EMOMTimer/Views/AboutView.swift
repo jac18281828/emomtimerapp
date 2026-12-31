@@ -23,7 +23,7 @@ struct AboutButton: View {
                 Button(action: action) {
                     Image(systemName: "info.circle")
                         .font(.system(size: size))
-                        .foregroundStyle(Color(hex: 0x283f8a))
+                        .foregroundStyle(Color.keyLabel)
                         .frame(width: 44, height: 44, alignment: .trailing)
                         .contentShape(Rectangle())
                 }
@@ -47,8 +47,8 @@ struct AboutView: View {
                     LabeledContent("Version", value: version)
                     Link("Privacy Policy",
                          destination: URL(string: "https://emomtimer.2ad.com/privacy.html")!)
-                    Link("Contact Support",
-                         destination: URL(string: "mailto:info@2ad.com")!)
+                    Link("Support",
+                         destination: URL(string: "https://emomtimer.2ad.com/support.html")!)
                 } footer: {
                     Text("EMOM Timer collects no data.")
                         .font(.footnote)

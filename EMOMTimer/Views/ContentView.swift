@@ -60,7 +60,7 @@ struct ContentView: View {
         return GlassCard {
             VStack(alignment: .leading, spacing: 0) {
                 header(metrics, compact: compact, spacingScale: spacingScale)
-                    .padding(.bottom, compact ? 6 : 14 * spacingScale)
+                    .padding(.bottom, compact ? 0 : 14 * spacingScale)
 
                 TimerDisplayView(size: metrics.timerSize)
                     .frame(maxWidth: .infinity)
@@ -110,7 +110,7 @@ struct ContentView: View {
                     }
                 }
             }
-            .padding(.bottom, 12 * spacingScale)
+            .padding(.bottom, compact ? 0 : 12 * spacingScale)
 
             // Hairline divider: rgba(255,255,255,0.2)
             Rectangle()

@@ -19,6 +19,10 @@
 
 import SwiftUI
 
+extension Color {
+    static let keyLabel = Color(hex: 0x283f8a)
+}
+
 // MARK: - Key tint
 
 private enum KeyTint {
@@ -58,7 +62,7 @@ private enum KeyTint {
 
     var foreground: Color {
         switch self {
-        case .neutral: Color(hex: 0x283f8a)
+        case .neutral: .keyLabel
         case .play:    Color(red: 0.06, green: 0.36, blue: 0.20)
         case .stop:    Color(red: 0.55, green: 0.15, blue: 0.12)
         }

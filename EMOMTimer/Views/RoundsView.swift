@@ -22,6 +22,7 @@ struct RoundsView: View {
 
             Text("\(engine.currentRound)/\(engine.rounds)")
                 .font(.system(size: size, weight: .regular).monospacedDigit())
+                .fixedSize()
 
             RoundKey(systemImage: "plus", roundsSize: size,
                      label: "One more round") { engine.adjustRounds(1) }
