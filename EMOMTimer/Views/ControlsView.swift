@@ -5,18 +5,16 @@
 //  Copyright (c) 2023-2026 John Cairns
 //  Licensed under BSD-3-Clause License
 //
-//  Media-player "transport deck" of glass keys — built for a sweaty,
-//  glance-and-mash workout context rather than precise form entry.
+//  "Transport deck" of glass keys — built for a sweaty, glance-and-mash
+//  workout context rather than precise form entry.
 //
-//  The transport metaphor carries both adjustable axes:
-//    track-skip  (⏮ ⏭) → rounds          (−Rnd / +Rnd)
-//    rewind/ff   (◀◀ ▶▶) → interval coarse (−15 / +15)
-//    step        (◀ ▶)  → interval fine    (−1  / +1)
-//    play/pause  (▶ ❚❚) → start · pause · resume (one toggling key)
-//  Below the strip: stop (clear this session) and reset (factory 1:00 × 5).
+//  Interval steps (−15 −1, +1 +15) flank start · pause · resume (one toggling
+//  key). Below them: stop (clear this session) and reset (factory 1:00 × 5).
 //
-//  Seek keys auto-repeat on press-and-hold (scrub feel); every press gives a
-//  haptic tick. Keys reuse the app's liquid-glass styling (Appendix A).
+//  Time keys auto-repeat on press-and-hold (scrub feel). Stop and Reset act on
+//  release, so a slip can be escaped. Every action gives a haptic tick. The
+//  header's round keys share the deck's styling and touch behaviour. Keys reuse
+//  the app's liquid-glass styling (Appendix A).
 //
 
 import SwiftUI
@@ -74,15 +72,72 @@ private enum KeyTint {
     }
 }
 
-private func keyShape(_ tint: KeyTint) -> some View {
-    RoundedRectangle(cornerRadius: 12, style: .continuous)
+private func keyShape(_ outline: some InsettableShape, tint: KeyTint) -> some View {
+    outline
         .fill(tint.fill)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(tint.border, lineWidth: 1)
-        )
+        .overlay(outline.strokeBorder(tint.border, lineWidth: 1))
         .shadow(color: Color(red: 0.14, green: 0.21, blue: 0.55).opacity(0.25),
                 radius: 8, x: 0, y: 4)
+}
+
+private struct KeyPress<Outline: Shape>: ViewModifier {
+    let outline: Outline
+    let feedback: SensoryFeedback
+    var repeats: Bool = false
+    var repeatInterval: Double = 0.12
+    var actsOnRelease: Bool = false
+    let label: String
+    let action: () -> Void
+
+    /// Resets on release and on cancellation. `onEnded` alone misses touches
+    /// the system cancels, which would leave a key repeating with no finger on it.
+    @GestureState private var pressed = false
+    @State private var hasFired = false
+    @State private var pulse = 0
+    @State private var size = CGSize.zero
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(pressed ? 0.90 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
+            .contentShape(outline)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .updating($pressed) { _, isPressed, _ in isPressed = true }
+                    .onChanged { _ in
+                        guard !actsOnRelease, !hasFired else { return }
+                        hasFired = true
+                        fire()
+                    }
+                    .onEnded { touch in
+                        hasFired = false
+                        let key = CGRect(origin: .zero, size: size)
+                        if actsOnRelease && key.contains(touch.location) { fire() }
+                    }
+            )
+            .onChange(of: pressed) { _, isPressed in
+                if !isPressed { hasFired = false }
+            }
+            .task(id: pressed) {
+                guard pressed && repeats else { return }
+                try? await Task.sleep(for: .seconds(0.4))   // delay before scrub
+                while !Task.isCancelled {
+                    fire()
+                    try? await Task.sleep(for: .seconds(repeatInterval))
+                }
+            }
+            .sensoryFeedback(feedback, trigger: pulse)
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { fire() }
+    }
+
+    private func fire() {
+        action()
+        pulse &+= 1
+    }
 }
 
 // MARK: - Transport key
@@ -91,76 +146,63 @@ private extension EnvironmentValues {
     @Entry var keyScale: CGFloat = 1
 }
 
-/// A chunky glass key: SF Symbol over a small caption, hard press-scale, a
-/// haptic per press, and optional press-and-hold auto-repeat (for scrubbing).
+/// A chunky glass key: an SF Symbol over a small caption, or large text alone.
 private struct DeckKey: View {
-    let systemImage: String
-    var caption: String? = nil
+    var systemImage: String? = nil
+    let caption: String
     var tint: KeyTint = .neutral
     var iconSize: CGFloat = 22
     var repeats: Bool = false
     var repeatInterval: Double = 0.12
+    var actsOnRelease: Bool = false
     let label: String
     let action: () -> Void
 
     @Environment(\.keyScale) private var scale
 
-    /// Resets on release and on cancellation. `onEnded` alone misses touches
-    /// the system cancels, which would leave a key repeating with no finger on it.
-    @GestureState private var pressed = false
-    @State private var hasFired = false
-    @State private var pulse = 0
+    private let outline = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
     var body: some View {
         VStack(spacing: 3 * scale) {
-            Image(systemName: systemImage)
-                .font(.system(size: iconSize * scale, weight: .semibold))
-                .frame(height: (iconSize + 2) * scale)
-            if let caption {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.system(size: iconSize * scale, weight: .semibold))
+                    .frame(height: (iconSize + 2) * scale)
                 Text(caption)
                     .font(.system(size: 11 * scale, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+            } else {
+                Text(caption)
+                    .font(.system(size: 22 * scale, weight: .semibold))
             }
         }
+        .lineLimit(1)
         .foregroundStyle(tint.foreground)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 11 * scale)
-        .background(keyShape(tint))
-        .scaleEffect(pressed ? 0.90 : 1.0)
-        .animation(.easeOut(duration: 0.08), value: pressed)
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .updating($pressed) { _, isPressed, _ in isPressed = true }
-                .onChanged { _ in
-                    guard !hasFired else { return }
-                    hasFired = true
-                    fire()
-                }
-                .onEnded { _ in hasFired = false }
-        )
-        .onChange(of: pressed) { _, isPressed in
-            if !isPressed { hasFired = false }
-        }
-        .task(id: pressed) {
-            guard pressed && repeats else { return }
-            try? await Task.sleep(for: .seconds(0.4))   // delay before scrub
-            while !Task.isCancelled {
-                fire()
-                try? await Task.sleep(for: .seconds(repeatInterval))
-            }
-        }
-        .sensoryFeedback(tint.feedbackWeight, trigger: pulse)
-        .accessibilityElement()
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { fire() }
+        .background(keyShape(outline, tint: tint))
+        .modifier(KeyPress(outline: outline, feedback: tint.feedbackWeight,
+                           repeats: repeats, repeatInterval: repeatInterval,
+                           actsOnRelease: actsOnRelease,
+                           label: label, action: action))
     }
+}
 
-    private func fire() {
-        action()
-        pulse &+= 1
+struct RoundKey: View {
+    let systemImage: String
+    let roundsSize: CGFloat
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        let diameter = max(44, 1.5 * roundsSize)
+
+        Image(systemName: systemImage)
+            .font(.system(size: 0.7 * roundsSize, weight: .semibold))
+            .foregroundStyle(KeyTint.neutral.foreground)
+            .frame(width: diameter, height: diameter)
+            .background(keyShape(Circle(), tint: .neutral))
+            .modifier(KeyPress(outline: Circle(), feedback: KeyTint.neutral.feedbackWeight,
+                               label: label, action: action))
     }
 }
 
@@ -177,38 +219,29 @@ struct ControlsView: View {
             transportStrip
             utilityRow
         }
+        .fixedSize(horizontal: false, vertical: true)
         .environment(\.keyScale, scale)
     }
 
-    // MARK: Transport strip (7 keys: −Rnd ◀◀ ◀ ▶/❚❚ ▶ ▶▶ +Rnd)
+    // MARK: Transport strip (5 keys: −15 −1 ▶/❚❚ +1 +15)
 
     private var transportStrip: some View {
         HStack(spacing: 5 * scale) {
-            DeckKey(systemImage: "backward.end.fill", caption: "−Rnd",
-                    label: "One fewer round") { engine.adjustRounds(-1) }
-
-            DeckKey(systemImage: "backward.fill", caption: "−15",
-                    repeats: true, repeatInterval: 0.22,
+            DeckKey(caption: "−15", repeats: true, repeatInterval: 0.22,
                     label: "Subtract 15 seconds") { engine.adjustInterval(seconds: -15) }
 
-            DeckKey(systemImage: "chevron.left", caption: "−1",
-                    repeats: true, repeatInterval: 0.10,
+            DeckKey(caption: "−1", repeats: true, repeatInterval: 0.10,
                     label: "Subtract 1 second") { engine.adjustInterval(seconds: -1) }
 
             DeckKey(systemImage: engine.isRunning ? "pause.fill" : "play.fill",
                     caption: playCaption, tint: .play, iconSize: 26,
                     label: playCaption) { togglePlay() }
 
-            DeckKey(systemImage: "chevron.right", caption: "+1",
-                    repeats: true, repeatInterval: 0.10,
+            DeckKey(caption: "+1", repeats: true, repeatInterval: 0.10,
                     label: "Add 1 second") { engine.adjustInterval(seconds: 1) }
 
-            DeckKey(systemImage: "forward.fill", caption: "+15",
-                    repeats: true, repeatInterval: 0.22,
+            DeckKey(caption: "+15", repeats: true, repeatInterval: 0.22,
                     label: "Add 15 seconds") { engine.adjustInterval(seconds: 15) }
-
-            DeckKey(systemImage: "forward.end.fill", caption: "+Rnd",
-                    label: "One more round") { engine.adjustRounds(1) }
         }
     }
 
@@ -217,10 +250,12 @@ struct ControlsView: View {
     private var utilityRow: some View {
         HStack(spacing: 10 * scale) {
             DeckKey(systemImage: "stop.fill", caption: "Stop", tint: .stop, iconSize: 18,
+                    actsOnRelease: true,
                     label: "Stop and clear this session") { engine.stop() }
                 .frame(maxWidth: 120 * scale)
 
             DeckKey(systemImage: "arrow.counterclockwise", caption: "Reset", iconSize: 18,
+                    actsOnRelease: true,
                     label: "Reset to one minute, five rounds") { engine.reset() }
                 .frame(maxWidth: 120 * scale)
         }

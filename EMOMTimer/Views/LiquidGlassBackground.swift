@@ -9,10 +9,11 @@
 //  Palette, cloud geometry, and animation durations match the CSS source.
 //
 //  Animation strategy: all motion is derived from wall-clock time via sin/cos
-//  inside a TimelineView. There are no @State booleans and no withAnimation
-//  calls, which means there are no reversal points, no restart artifacts, and
-//  no interaction with SwiftUI's view-update cycle — the animation is
-//  mathematically guaranteed to be smooth and continuous at all times.
+//  inside a TimelineView, and a still background has none. There are no @State
+//  booleans and no withAnimation calls, which means there are no reversal
+//  points, no restart artifacts, and no interaction with SwiftUI's view-update
+//  cycle — the animation is mathematically guaranteed to be smooth and
+//  continuous at all times.
 //
 
 import SwiftUI
@@ -28,9 +29,108 @@ extension Color {
     }
 }
 
+private struct Cloud {
+    let center: UnitPoint
+    let radii: CGSize
+    let core: Double
+    let mid: Double
+    let sway: CGSize
+}
+
+private struct CloudLayer {
+    let clouds: [Cloud]
+    let movingBlur: CGFloat
+    let period: Double
+    let lift: Double
+    let reach: CGSize
+
+    static let near = CloudLayer(
+        clouds: [
+            Cloud(center: UnitPoint(x: 0.2, y: 0.3), radii: CGSize(width: 1400, height: 200),
+                  core: 0.58, mid: 0.27, sway: CGSize(width: 1, height: 1)),
+            Cloud(center: UnitPoint(x: 0.8, y: 0.2), radii: CGSize(width: 1200, height: 180),
+                  core: 0.53, mid: 0.22, sway: CGSize(width: 0.8, height: -1)),
+            Cloud(center: UnitPoint(x: 0.4, y: 0.7), radii: CGSize(width: 1600, height: 220),
+                  core: 0.62, mid: 0.32, sway: CGSize(width: 1.2, height: 0.6)),
+        ],
+        movingBlur: 22, period: 30, lift: 0.71, reach: CGSize(width: 0.02, height: 0.01))
+
+    static let far = CloudLayer(
+        clouds: [
+            Cloud(center: UnitPoint(x: 0.6, y: 0.4), radii: CGSize(width: 1500, height: 190),
+                  core: 0.56, mid: 0.25, sway: CGSize(width: 1, height: 1)),
+            Cloud(center: UnitPoint(x: 0.3, y: 0.8), radii: CGSize(width: 1300, height: 210),
+                  core: 0.60, mid: 0.30, sway: CGSize(width: -1, height: -1)),
+            Cloud(center: UnitPoint(x: 0.9, y: 0.7), radii: CGSize(width: 1800, height: 240),
+                  core: 0.50, mid: 0.21, sway: CGSize(width: 0.7, height: 0.8)),
+        ],
+        movingBlur: 26, period: -40, lift: 0.50, reach: CGSize(width: 0.015, height: 0.012))
+
+    func drift(at time: Double, in window: CGSize) -> CGSize {
+        let phase = time / period * .pi * 2
+        return CGSize(width: CGFloat(sin(phase)) * window.width * reach.width,
+                      height: CGFloat(cos(phase * lift)) * window.height * reach.height)
+    }
+}
+
+private struct CloudSheet: View {
+    let layer: CloudLayer
+    let window: CGSize
+    let time: Double?
+
+    private static let stillBlur: CGFloat = 18
+
+    var body: some View {
+        let moves = time != nil
+        let blur = moves ? layer.movingBlur : Self.stillBlur
+        let drift = time.map { layer.drift(at: $0, in: window) } ?? .zero
+        let overhang = 3 * blur
+
+        ZStack {
+            ForEach(layer.clouds.indices, id: \.self) { index in
+                let cloud = layer.clouds[index]
+                EllipticalGradient(
+                    stops: [
+                        .init(color: .white.opacity(cloud.core), location: 0),
+                        .init(color: .white.opacity(cloud.mid), location: 0.4),
+                        .init(color: .white.opacity(0), location: 0.7),
+                    ],
+                    center: .center
+                )
+                .frame(width: 2 * cloud.radii.width, height: 2 * cloud.radii.height)
+                .position(
+                    x: overhang + cloud.center.x * window.width + drift.width * cloud.sway.width,
+                    y: overhang + cloud.center.y * window.height + drift.height * cloud.sway.height
+                )
+            }
+        }
+        .frame(width: window.width + 2 * overhang, height: window.height + 2 * overhang)
+        .clipped()
+        .blur(radius: blur)
+        .frame(width: window.width, height: window.height)
+        .mask {
+            if moves {
+                EllipticalGradient(
+                    stops: [
+                        .init(color: .black, location: 0.4),
+                        .init(color: .clear, location: 1),
+                    ],
+                    center: .center,
+                    endRadiusFraction: 1
+                )
+            } else {
+                Rectangle()
+            }
+        }
+        .opacity(moves ? 1 : 0.6)
+    }
+}
+
 // MARK: - Background
 
 struct LiquidGlassBackground: View {
+    let moves: Bool
+
     private let gradientColors: [Color] = [
         Color(hex: 0x667eea),
         Color(hex: 0x764ba2),
@@ -38,15 +138,23 @@ struct LiquidGlassBackground: View {
     ]
 
     var body: some View {
-        GeometryReader { geo in
-            TimelineView(.animation) { context in
-                let t = context.date.timeIntervalSinceReferenceDate
-                ZStack {
-                    gradientLayer(t: t)
-                    cloudLayer1(t: t, size: geo.size)
-                    cloudLayer2(t: t, size: geo.size)
+        GeometryReader { window in
+            if moves {
+                TimelineView(.animation) { context in
+                    sky(window: window.size,
+                        time: context.date.timeIntervalSinceReferenceDate)
                 }
+            } else {
+                sky(window: window.size, time: nil)
             }
+        }
+    }
+
+    private func sky(window: CGSize, time: Double?) -> some View {
+        ZStack {
+            gradientLayer(time: time)
+            CloudSheet(layer: .near, window: window, time: time)
+            CloudSheet(layer: .far, window: window, time: time)
         }
     }
 
@@ -60,86 +168,23 @@ struct LiquidGlassBackground: View {
     // startPoint / endPoint are placed 0.75 units from centre; values
     // outside [0,1] are legal for UnitPoint and let the gradient reach
     // beyond the view edges exactly like CSS background-size: 400%.
-    @ViewBuilder
-    private func gradientLayer(t: Double) -> some View {
-        let phase = t / 15.0 * .pi * 2
-        let θ     = (135.0 + 20.0 * sin(phase)) * .pi / 180.0
+    private func gradientLayer(time: Double?) -> some View {
+        let swing = time.map { 20.0 * sin($0 / 15.0 * .pi * 2) } ?? 0
+        let θ     = (135.0 + swing) * .pi / 180.0
         let dx    = CGFloat(sin(θ))
         let dy    = CGFloat(-cos(θ))
         let s: CGFloat = 0.75
-        LinearGradient(
+        // Mild hue shift (±15°, 11 s period) layered on top of the angle
+        // animation so the colours gently drift without dominating or flipping.
+        // Different period from the angle (15 s) creates organic combined motion.
+        let hue   = time.map { 15 * sin($0 / 11.0 * .pi * 2) } ?? 0
+
+        return LinearGradient(
             colors: gradientColors,
             startPoint: UnitPoint(x: 0.5 - dx * s, y: 0.5 - dy * s),
             endPoint:   UnitPoint(x: 0.5 + dx * s, y: 0.5 + dy * s)
         )
-        // Mild hue shift (±15°, 11 s period) layered on top of the angle
-        // animation so the colours gently drift without dominating or flipping.
-        // Different period from the angle (15 s) creates organic combined motion.
-        .hueRotation(.degrees(15 * sin(t / 11.0 * .pi * 2)))
-    }
-
-    // CSS body::before — clouds-drift-1 30 s, blur 22 px
-    @ViewBuilder
-    private func cloudLayer1(t: Double, size: CGSize) -> some View {
-        let p  = t / 30.0 * .pi * 2
-        let dx = CGFloat(sin(p))        * size.width  * 0.02
-        let dy = CGFloat(cos(p * 0.71)) * size.height * 0.01
-
-        ZStack {
-            Ellipse()
-                .fill(Color.white.opacity(0.35))
-                .frame(width: size.width * 1.10, height: size.height * 0.20)
-                .offset(x: size.width * -0.25 + dx,        y: size.height * 0.30 + dy)
-            Ellipse()
-                .fill(Color.white.opacity(0.28))
-                .frame(width: size.width * 0.90, height: size.height * 0.17)
-                .offset(x: size.width *  0.20 + dx * 0.8,  y: size.height * 0.20 - dy)
-            Ellipse()
-                .fill(Color.white.opacity(0.38))
-                .frame(width: size.width * 1.20, height: size.height * 0.22)
-                .offset(x: size.width * -0.10 + dx * 1.2,  y: size.height * 0.70 + dy * 0.6)
-        }
-        .blur(radius: 22)
-        .mask(
-            RadialGradient(
-                colors: [.black, .clear],
-                center: .center,
-                startRadius: 0,
-                endRadius: max(size.width, size.height) * 0.65
-            )
-        )
-    }
-
-    // CSS body::after — clouds-drift-2 40 s, blur 26 px, reversed (negative phase)
-    @ViewBuilder
-    private func cloudLayer2(t: Double, size: CGSize) -> some View {
-        let p  = -t / 40.0 * .pi * 2    // negative = reverse direction per CSS
-        let dx = CGFloat(sin(p))         * size.width  * 0.015
-        let dy = CGFloat(cos(p * 0.50))  * size.height * 0.012
-
-        ZStack {
-            Ellipse()
-                .fill(Color.white.opacity(0.32))
-                .frame(width: size.width * 1.10, height: size.height * 0.19)
-                .offset(x: size.width *  0.15 + dx,        y: size.height * 0.40 + dy)
-            Ellipse()
-                .fill(Color.white.opacity(0.36))
-                .frame(width: size.width * 1.00, height: size.height * 0.21)
-                .offset(x: size.width * -0.20 - dx,        y: size.height * 0.80 - dy)
-            Ellipse()
-                .fill(Color.white.opacity(0.30))
-                .frame(width: size.width * 1.30, height: size.height * 0.23)
-                .offset(x: size.width *  0.35 + dx * 0.7,  y: size.height * 0.65 + dy * 0.8)
-        }
-        .blur(radius: 26)
-        .mask(
-            RadialGradient(
-                colors: [.black, .clear],
-                center: .center,
-                startRadius: 0,
-                endRadius: max(size.width, size.height) * 0.65
-            )
-        )
+        .hueRotation(.degrees(hue))
     }
 }
 

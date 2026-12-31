@@ -6,8 +6,9 @@
 //  Licensed under BSD-3-Clause License
 //
 //  Single screen: full-bleed liquid-glass background with a centred glass
-//  card containing the EMOM title, rounds row, timer display, and controls.
-//  Layout adapts between portrait (vertical stack) and landscape (compact).
+//  card containing the header, timer display and controls. The header holds the
+//  title, the round count, the interval and the About button, on one line when
+//  the vertical size class is compact.
 //
 
 import SwiftUI
@@ -16,6 +17,8 @@ struct ContentView: View {
     @Environment(TimerEngine.self) private var engine
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    @State private var showsAbout = false
 
     var body: some View {
         GeometryReader { window in
@@ -32,13 +35,16 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 8)
+            // LiquidGlassBackground is used here as a full-bleed background;
+            // .ignoresSafeArea() on the background lets it extend under the
+            // status bar and home indicator while the content stack stays inset.
+            .background {
+                LiquidGlassBackground(moves: metrics.backgroundMoves)
+                    .ignoresSafeArea()
+            }
         }
-        // LiquidGlassBackground is used here as a full-bleed background;
-        // .ignoresSafeArea() on the background lets it extend under the
-        // status bar and home indicator while the content stack stays inset.
-        .background {
-            LiquidGlassBackground()
-                .ignoresSafeArea()
+        .sheet(isPresented: $showsAbout) {
+            AboutView()
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -53,14 +59,7 @@ struct ContentView: View {
 
         return GlassCard {
             VStack(alignment: .leading, spacing: 0) {
-                // "EMOM" title — left-aligned portrait, centred landscape
-                Text("EMOM")
-                    .font(.system(size: metrics.titleSize, weight: .semibold))
-                    .frame(maxWidth: .infinity,
-                           alignment: compact ? .center : .leading)
-                    .padding(.bottom, compact ? 6 : 10 * spacingScale)
-
-                RoundsView(size: metrics.roundsSize, dividerGap: 12 * spacingScale)
+                header(metrics, compact: compact, spacingScale: spacingScale)
                     .padding(.bottom, compact ? 6 : 14 * spacingScale)
 
                 TimerDisplayView(size: metrics.timerSize)
@@ -73,6 +72,50 @@ struct ContentView: View {
             }
             .padding(compact ? 10 : 20 * spacingScale)
             .frame(maxWidth: .infinity, minHeight: metrics.cardMinHeight)
+        }
+    }
+
+    private func header(_ metrics: LayoutMetrics, compact: Bool,
+                        spacingScale: CGFloat) -> some View {
+        let title = Text("EMOM")
+            .font(.system(size: metrics.titleSize, weight: .semibold))
+        let rounds = RoundsView(size: metrics.roundsSize)
+        let interval = Text(engine.intervalString)
+            .font(.system(size: metrics.roundsSize, weight: .regular).monospacedDigit())
+        let about = AboutButton(size: metrics.titleSize) { showsAbout = true }
+
+        return VStack(spacing: 0) {
+            Group {
+                if compact {
+                    HStack(spacing: 0) {
+                        title
+                        Spacer(minLength: 8)
+                        rounds
+                        Spacer(minLength: 8)
+                        interval
+                        about
+                    }
+                } else {
+                    VStack(spacing: 10 * spacingScale) {
+                        HStack(spacing: 0) {
+                            title
+                            Spacer(minLength: 8)
+                            about
+                        }
+                        HStack(spacing: 0) {
+                            rounds
+                            Spacer(minLength: 8)
+                            interval
+                        }
+                    }
+                }
+            }
+            .padding(.bottom, 12 * spacingScale)
+
+            // Hairline divider: rgba(255,255,255,0.2)
+            Rectangle()
+                .fill(Color.white.opacity(0.2))
+                .frame(height: 1)
         }
     }
 }

@@ -28,10 +28,15 @@ final class LayoutMetricsTests: XCTestCase {
         LayoutMetrics(width: width, height: height).cardMinHeight
     }
 
+    private func backgroundMoves(_ width: CGFloat, _ height: CGFloat) -> Bool {
+        LayoutMetrics(width: width, height: height).backgroundMoves
+    }
+
     func testLandscape() {
-        assertSizes(800, 375, timer: 96, title: 20, rounds: 20)
-        assertSizes(1200, 800, timer: 192, title: 24, rounds: 24)
-        assertSizes(1900, 1200, timer: 256, title: 32, rounds: 32)
+        assertSizes(500, 280, timer: 96, title: 20, rounds: 20)
+        assertSizes(800, 375, timer: 120, title: 20, rounds: 20)
+        assertSizes(1200, 800, timer: 256, title: 24, rounds: 24)
+        assertSizes(1900, 1200, timer: 336, title: 32, rounds: 32)
     }
 
     func testNarrowPortrait() {
@@ -41,25 +46,39 @@ final class LayoutMetricsTests: XCTestCase {
     }
 
     func testWidePortrait() {
-        assertSizes(600, 900, timer: 150, title: 20, rounds: 30)
-        assertSizes(1000, 1400, timer: 192, title: 25, rounds: 40)
-        assertSizes(1700, 1800, timer: 192, title: 40, rounds: 40)
+        assertSizes(600, 900, timer: 150, title: 30, rounds: 30)
+        assertSizes(1000, 1400, timer: 250, title: 40, rounds: 40)
+        assertSizes(1200, 1400, timer: 288, title: 40, rounds: 40)
     }
 
     func testWidthOf480IsNarrow() {
         assertSizes(480, 900, timer: 112, title: 28.8, rounds: 28.8)
-        assertSizes(481, 900, timer: 120.25, title: 20, rounds: 24.05)
+        assertSizes(481, 900, timer: 120.25, title: 24.05, rounds: 24.05)
     }
 
     func testSquareWindowIsPortrait() {
-        assertSizes(600, 600, timer: 150, title: 20, rounds: 30)
-        assertSizes(601, 600, timer: 144, title: 20, rounds: 20)
+        assertSizes(600, 600, timer: 150, title: 30, rounds: 30)
+        assertSizes(601, 600, timer: 192, title: 20, rounds: 20)
     }
 
     func testKeyScaleStaysBetweenItsLimits() {
         XCTAssertEqual(keyScale(375, 647), 1, accuracy: 0.001)
         XCTAssertEqual(keyScale(1000, 500), 1.25, accuracy: 0.001)
         XCTAssertEqual(keyScale(1032, 1300), 1.6, accuracy: 0.001)
+    }
+
+    func testKeyScaleDoesNotFollowTheLargerDigits() {
+        XCTAssertEqual(keyScale(470, 900), 112.0 / 96, accuracy: 0.001)
+        XCTAssertEqual(keyScale(540, 900), 135.0 / 96, accuracy: 0.001)
+        XCTAssertEqual(keyScale(800, 440), 1.1, accuracy: 0.001)
+        XCTAssertEqual(keyScale(1200, 800), 1.6, accuracy: 0.001)
+    }
+
+    func testBackgroundMovesOnlyWithBothSidesAbove480() {
+        XCTAssertFalse(backgroundMoves(480, 900))
+        XCTAssertTrue(backgroundMoves(481, 700))
+        XCTAssertFalse(backgroundMoves(900, 480))
+        XCTAssertTrue(backgroundMoves(900, 481))
     }
 
     func testCardMinHeightNeedsBothSidesAbove480() {

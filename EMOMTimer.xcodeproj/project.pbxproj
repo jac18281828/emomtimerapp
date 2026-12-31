@@ -32,6 +32,7 @@
 		BB00000000000000001022 /* TimerPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002001 /* TimerPhase.swift */; };
 		BB00000000000000001023 /* LayoutMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002014 /* LayoutMetrics.swift */; };
 		BB00000000000000001025 /* LayoutMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000001024 /* LayoutMetricsTests.swift */; };
+		AA00000000000000003015 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000002015 /* AboutView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,6 +64,7 @@
 		AA00000000000000002012 /* ControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsView.swift; sourceTree = "<group>"; };
 		AA00000000000000002013 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AA00000000000000002014 /* LayoutMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutMetrics.swift; sourceTree = "<group>"; };
+		AA00000000000000002015 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		BB00000000000000001001 /* EMOMTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EMOMTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB00000000000000001002 /* CueLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueLogicTests.swift; sourceTree = "<group>"; };
 		BB00000000000000001017 /* TimerEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerEngineTests.swift; sourceTree = "<group>"; };
@@ -150,6 +152,7 @@
 				AA00000000000000002011 /* RoundsView.swift */,
 				AA00000000000000002012 /* ControlsView.swift */,
 				AA00000000000000002014 /* LayoutMetrics.swift */,
+				AA00000000000000002015 /* AboutView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -268,6 +271,7 @@
 				AA00000000000000003011 /* RoundsView.swift in Sources */,
 				AA00000000000000003012 /* ControlsView.swift in Sources */,
 				AA00000000000000003014 /* LayoutMetrics.swift in Sources */,
+				AA00000000000000003015 /* AboutView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

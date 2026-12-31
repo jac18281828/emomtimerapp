@@ -21,7 +21,7 @@ The iOS app differs from it deliberately. Do not "fix" these to match:
 - Interval and rounds persist across launches.
 - Stop ends the session but keeps the configuration; Reset restores 1:00 × 5.
 - Beeps, haptics and screen-wake exist only here.
-- +15 from the one-second floor gives 0:15.
+- The title is always leading, the digits use the system font and pulse twice a second, the round keys sit beside the round count, and +15 from the one-second floor gives 0:15.
 
 ## Workflow
 1. Read every file you plan to change and directly related modules.
@@ -52,7 +52,9 @@ The iOS app differs from it deliberately. Do not "fix" these to match:
 - `AudioCuePlayer` reports lost output through `onRecoveryNeeded`, `TimerEngine` recovers only while running, and after an engine stop the player needs `stop()` before `play()`.
 - `AudioCuePlayer` does all its audio work in order on one serial queue, because `setActive` can block, and drops a cue that waits longer than 0.25 seconds.
 - `UIApplication.isIdleTimerDisabled` must be `true` while running and restored to `false` on pause/stop/finish.
-- Sizes come from `LayoutMetrics`, which follows the web app's `style.css`, apart from larger digits on phones, and measures the window rather than the device.
+- Sizes come from `LayoutMetrics`, which follows the web app's `style.css`, apart from all digits and the iPad title, and measures the window rather than the device.
+- The app is locked to light because the digits are black.
+- The background moves only when `LayoutMetrics.backgroundMoves` is true, to spare a phone's battery.
 - **Background animations must not use `@State` booleans + `withAnimation(.repeatForever)`** — these can be interrupted by SwiftUI re-renders and produce visible jumps. All background motion in `LiquidGlassBackground` is driven by `TimelineView(.animation)` + `sin/cos(t)`, which is mathematically continuous and immune to view updates.
 - **No SwiftUI animation on the colour-cue transitions** — the red/green blink is intentionally abrupt (the CSS source has no transition). Adding `animation(...)` fights the 2 Hz on/off rhythm and looks glitchy. Keep `.foregroundColor` changes instantaneous.
 
